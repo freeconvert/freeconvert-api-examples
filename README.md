@@ -16,5 +16,6 @@ Code examples for using [FreeConvert.com](https://www.freeconvert.com) - [File C
 See the examples in relevant language/platform folder:
 - [NodeJs](nodejs)
 - [Python](python)
+- [Go](golang)
 
 Also check out [FreeConvert Job Builder](https://www.freeconvert.com/api/job-builder) to build complex job workflows easily.
