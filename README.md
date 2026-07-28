@@ -17,5 +17,6 @@ See the examples in relevant language/platform folder:
 - [NodeJs](nodejs)
 - [Python](python)
 - [Go](golang)
+- [.NET](dotnet)
 
 Also check out [FreeConvert Job Builder](https://www.freeconvert.com/api/job-builder) to build complex job workflows easily.
