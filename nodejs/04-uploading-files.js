@@ -6,6 +6,9 @@ const fs = require("fs");
 // Read more at FreeConvert API reference docs: https://www.freeconvert.com/api/v1/
 const apiKey = "my_api_key";
 
+// The file to upload
+const filePath = "myvideo.mp4";
+
 const freeconvert = axios.create({
     baseURL: "https://api.freeconvert.com/v1",
     headers: {
@@ -31,13 +34,12 @@ async function uploadExample1() {
         formData.append(parameter, uploaderForm.parameters[parameter]);
     }
 
-    formData.append("file", fs.createReadStream("myvideo.mp4"));
+    formData.append("file", fs.createReadStream(filePath));
 
     // Submit the upload as multipart/form-data request.
+    // getHeaders() sets the Content-Type with the form's boundary.
     await axios.post(uploaderForm.url, formData, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
+        headers: formData.getHeaders(),
     });
 
     // Use the uploaded file in a job.
@@ -99,13 +101,12 @@ async function uploadExample2() {
         formData.append(parameter, uploadTask.result.form.parameters[parameter]);
     }
 
-    formData.append("file", fs.createReadStream("myvideo.mp4"));
+    formData.append("file", fs.createReadStream(filePath));
 
     // Submit the upload as multipart/form-data request.
+    // getHeaders() sets the Content-Type with the form's boundary.
     await axios.post(uploadTask.result.form.url, formData, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
+        headers: formData.getHeaders(),
     });
 
     // Job will proceed as soon as the upload is finished.

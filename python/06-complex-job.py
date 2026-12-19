@@ -23,7 +23,9 @@ async def app():
     sio = socketio.Client()
     sio.connect("https://notification.freeconvert.com", transports=["websocket"],  auth={"token": f"Bearer {api_key}"})
 
-    # Event to signal when all is completed
+    # Event to signal when all is completed. Socket.IO handlers run on another thread,
+    # so they set it through this loop.
+    loop = asyncio.get_running_loop()
     listening_finished = asyncio.Event()
 
     # This job achieves the following:
@@ -58,12 +60,12 @@ async def app():
             # Import an image of dice roll.
             "diceImage": {
                 "operation": "import/url",
-                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/250px-PNG_transparency_demonstration_1.png",
             },
             # Import an image of a tree.
             "treeImage": {
                 "operation": "import/url",
-                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Larix_decidua_Aletschwald.jpg/800px-Larix_decidua_Aletschwald.jpg",
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Larix_decidua_Aletschwald.jpg/500px-Larix_decidua_Aletschwald.jpg",
             },
             # Merge the 3 images to a PDF.
             "mergedPdf": {
@@ -129,14 +131,14 @@ async def app():
         print("Job completed", data["id"])
         sio.emit("unsubscribe", f"job.{data['id']}")
         sio.disconnect()
-        listening_finished._loop.call_soon_threadsafe(listening_finished.set)
+        loop.call_soon_threadsafe(listening_finished.set)
 
     @sio.on("job_failed")
     def on_job_failed(data):
         print("Job failed", data["id"])
         sio.emit("unsubscribe", f"job.{data['id']}")
         sio.disconnect()
-        listening_finished._loop.call_soon_threadsafe(listening_finished.set)
+        loop.call_soon_threadsafe(listening_finished.set)
 
     # Subscribe to the job and also its children tasks.
     sio.emit("subscribe", f"job.{job_id}")

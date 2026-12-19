@@ -20,6 +20,9 @@ var apiKey string
 // FreeConvert API base URL
 var baseURL string
 
+// The file to upload, in the current folder
+const filePath = "myvideo.mp4"
+
 // Job represents a job containing multiple tasks
 type Job struct {
 	ID     string     `json:"id"`
@@ -286,7 +289,6 @@ func main() {
 	apiKey = os.Getenv("API_KEY")
 	baseURL = os.Getenv("BASE_URL")
 
-	filePath := "myvideo.mp4" // the file name
 	if err := uploadExample1(filePath); err != nil {
 		fmt.Println("Error in uploadExample1:", err)
 	}

@@ -313,14 +313,14 @@ class ComplexWorkflowExample
                 diceImage = new
                 {
                     operation = "import/url",
-                    url = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png"
+                    url = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/250px-PNG_transparency_demonstration_1.png"
                 },
 
                 // Import an image of a tree
                 treeImage = new
                 {
                     operation = "import/url",
-                    url = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Larix_decidua_Aletschwald.jpg/800px-Larix_decidua_Aletschwald.jpg"
+                    url = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Larix_decidua_Aletschwald.jpg/500px-Larix_decidua_Aletschwald.jpg"
                 },
 
                 // Merge the 3 images to a PDF

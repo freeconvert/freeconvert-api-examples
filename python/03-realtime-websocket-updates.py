@@ -26,7 +26,9 @@ async def websocket_example1():
     sio = socketio.Client()
     sio.connect("https://notification.freeconvert.com", transports=["websocket"],  auth={"token": f"Bearer {api_key}"})
 
-    # Event to signal when all is completed
+    # Event to signal when all is completed. Socket.IO handlers run on another thread,
+    # so they set it through this loop.
+    loop = asyncio.get_running_loop()
     listening_finished = asyncio.Event()
 
     # Create a single task
@@ -37,14 +39,22 @@ async def websocket_example1():
     task_id = task_response["id"]
     
 
-    # Watch for task completion event
+    # Watch for the task's completion or failure.
     @sio.on("task_completed")
     def on_task_completed(data):
         print("Task completed", data["id"])
         # Unsubscribe when no longer needed
         sio.emit("unsubscribe", f"task.{data['id']}")
         sio.disconnect()
-        listening_finished._loop.call_soon_threadsafe(listening_finished.set)
+        loop.call_soon_threadsafe(listening_finished.set)
+
+    # Without this, a failed task would leave the script waiting forever.
+    @sio.on("task_failed")
+    def on_task_failed(data):
+        print("Task failed", data["id"], (data.get("result") or {}).get("errorCode"))
+        sio.emit("unsubscribe", f"task.{data['id']}")
+        sio.disconnect()
+        loop.call_soon_threadsafe(listening_finished.set)
 
     # Subscribe to events of the created task
     print("Start waiting for task", task_id)
@@ -61,7 +71,9 @@ async def websocket_example2():
     sio = socketio.Client()
     sio.connect("https://notification.freeconvert.com", transports=["websocket"],  auth={"token": f"Bearer {api_key}"})
 
-    # Event to signal when all is completed
+    # Event to signal when all is completed. Socket.IO handlers run on another thread,
+    # so they set it through this loop.
+    loop = asyncio.get_running_loop()
     listening_finished = asyncio.Event()
 
     # Create a job
@@ -86,11 +98,17 @@ async def websocket_example2():
     }).json()
     job_id = job_response["id"]
 
-    # Watch for task and job completion events
+    # Watch for task and job completion and failure events.
+    # Events may arrive out of order.
     @sio.on("task_completed")
     def on_task_completed(data):
         print("Task completed", data["name"])
         # Unsubscribe when no longer needed
+        sio.emit("unsubscribe", f"task.{data['id']}")
+
+    @sio.on("task_failed")
+    def on_task_failed(data):
+        print("Task failed", data["name"], (data.get("result") or {}).get("errorCode"))
         sio.emit("unsubscribe", f"task.{data['id']}")
 
     @sio.on("job_completed")
@@ -99,7 +117,15 @@ async def websocket_example2():
         # Unsubscribe when no longer needed
         sio.emit("unsubscribe", f"job.{data['id']}")
         sio.disconnect()
-        listening_finished._loop.call_soon_threadsafe(listening_finished.set)
+        loop.call_soon_threadsafe(listening_finished.set)
+
+    # A failed task fails the job, so this ends the wait too.
+    @sio.on("job_failed")
+    def on_job_failed(data):
+        print("Job failed", data["id"])
+        sio.emit("unsubscribe", f"job.{data['id']}")
+        sio.disconnect()
+        loop.call_soon_threadsafe(listening_finished.set)
 
     # Subscribe to events of the created job
     print("Start waiting for job", job_id)

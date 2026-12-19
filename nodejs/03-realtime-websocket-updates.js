@@ -34,14 +34,21 @@ async function websocketExample1() {
     });
     const taskId = taskResponse1.data.id;
 
-    // Watch for task completion event. Following code will handle successful completion only.
+    // Watch for the task's completion or failure.
     // For more events, see https://www.freeconvert.com/api/v1/?javascript#websocket-channels-amp-events
     //
-    // *** Note: Events may arrive out of oder. ***
+    // *** Note: Events may arrive out of order. ***
     //
     socket.on("task_completed", (data) => {
         console.log("Task completed", data.id);
         // Unsubscribe when no longer needed.
+        socket.emit("unsubscribe", `task.${data.id}`);
+        socket.disconnect();
+    });
+
+    // Without this, a failed task would leave the socket waiting forever.
+    socket.on("task_failed", (data) => {
+        console.log("Task failed", data.id, data.result && data.result.errorCode);
         socket.emit("unsubscribe", `task.${data.id}`);
         socket.disconnect();
     });
@@ -86,10 +93,10 @@ async function websocketExample2() {
     });
     const jobId = jobResponse1.data.id;
 
-    // Register for task and job completion events. Following code will handle successful completion only.
+    // Register for task and job completion and failure events.
     // For more events, see https://www.freeconvert.com/api/v1/?javascript#websocket-channels-amp-events
     //
-    // *** Note: Events may arrive out of oder. ***
+    // *** Note: Events may arrive out of order. ***
     //
 
     socket.on("task_completed", (data) => {
@@ -98,9 +105,21 @@ async function websocketExample2() {
         socket.emit("unsubscribe", `task.${data.id}`);
     });
 
+    socket.on("task_failed", (data) => {
+        console.log("Task failed", data.name, data.result && data.result.errorCode);
+        socket.emit("unsubscribe", `task.${data.id}`);
+    });
+
     socket.on("job_completed", (data) => {
         console.log("Job completed", data.id);
         // Unsubscribe when no longer needed.
+        socket.emit("unsubscribe", `job.${data.id}`);
+        socket.disconnect();
+    });
+
+    // A failed task fails the job, so this ends the wait too.
+    socket.on("job_failed", (data) => {
+        console.log("Job failed", data.id);
         socket.emit("unsubscribe", `job.${data.id}`);
         socket.disconnect();
     });
